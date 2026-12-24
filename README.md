@@ -1,22 +1,29 @@
-# [Portfolio]
+# Portfolio
 
-This was my first side project using React starting around April, 2018. I completed a fair portion of this portfolio using the skills I gathered on my work term. After getting to a presentable point I launched http://JavanPoirier.com. 
+The source of [javanpoirier.com](https://javanpoirier.com), built with SolidJS 2, TypeScript and Vite.
 
-I have since been making changes and updated using new skills along the way. Refer to the changelog. Some of these included new additions using React Hooks, CSS3 features and more.
+## Run it
 
-## Changelog
-### April 2019 
-* Made tags on certain elements using CSS shapes.
-* Added components using React hooks.
-* Project modal font/readability changes.
-* Updated list of skills/knowledge.
-* Learned about: https://github.com/sw-yx/react-typescript-cheatsheet
+Needs Node 22.12 or newer.
 
-### July 2019 
-* Updated skills and experience
-* Updated Resume
+```sh
+npm install
+npm run dev      # development server
+npm run build    # type-check, build and prerender to dist/
+npm run preview  # serve dist/ locally
+```
 
-## Installation
-* Clone the repository
-* Install dependencies using preferred package manager.
-* Run start script.
+## Hosting
+
+The site runs on Cloudflare Workers as static files, set up in `wrangler.jsonc`. `npm run deploy` builds and deploys it to javanpoirier.com and www.javanpoirier.com. Response headers are in `public/_headers`.
+
+## Where things are
+
+- `src/content.ts`: all the copy, links, jobs and projects. Most updates only touch this file.
+- `src/components/`: one file per section, plus the background, face scan, tiles and counters.
+- `src/lib/motion.ts`: the shared animation loop, parallax values and scroll-in effects.
+- `src/styles.css`: all styles. Colours are set at the top.
+- `scripts/prerender.mjs`: writes the page's HTML into `dist/index.html` after the build.
+- `public/service-worker.js`: removes the service worker left behind by the previous React site. Keep it.
+
+All motion is turned off for visitors who ask their device to reduce it.

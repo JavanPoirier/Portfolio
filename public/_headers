@@ -1,0 +1,8 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# File names change with their content, so these can be kept forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
