@@ -1,9 +1,13 @@
 /** All of the copy on the site. */
+import tenPlay from './assets/10play-1100.webp';
 import audiomixer from './assets/audiomixer-960.webp';
+import ghostRetail from './assets/ghostretail-1100.webp';
 import spotifyEvent from './assets/spotify-event-1300.webp';
 import spotifyEventSmall from './assets/spotify-event-650.webp';
 import spotifyHome from './assets/spotify-home-1300.webp';
 import spotifyHomeSmall from './assets/spotify-home-650.webp';
+import vowloc from './assets/vowloc-1200.webp';
+import teamworkAr from './assets/teamworkar-1000.webp';
 import watrfall from './assets/watrfall-1568.webp';
 import watrfallSmall from './assets/watrfall-784.webp';
 
@@ -36,7 +40,12 @@ export interface Job {
   start: string;
   end?: string;
   points: string[];
+  /** Shown under the points. */
+  link?: { label: string; href: string };
 }
+
+/** The id of a job in the experience list. A link to it also opens the job. */
+export const jobId = (company: string) => `job-${company.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
 /** Newest first. The career ring is drawn from these dates. */
 export const jobs: Job[] = [
@@ -53,6 +62,7 @@ export const jobs: Job[] = [
   },
   {
     company: 'Vowloc',
+    link: { label: 'Visit vowloc.com', href: 'https://vowloc.com' },
     role: 'Founder',
     start: '2024-06',
     points: [
@@ -74,6 +84,7 @@ export const jobs: Job[] = [
   },
   {
     company: 'GhostRetail',
+    link: { label: 'Read the launch announcement', href: 'https://www.newswire.ca/news-releases/ghostretail-emerges-to-unveil-transformative-live-video-shopping-platform-with-top-retailers-on-board-820951564.html' },
     role: 'Lead web developer',
     start: '2020-12',
     end: '2022-01',
@@ -85,6 +96,7 @@ export const jobs: Job[] = [
   },
   {
     company: 'You.i TV',
+    link: { label: 'Read about 10 Play in B&T', href: 'https://www.bandt.com.au/bts-digital-without-the-dodgy-bits-series-why-10-play-is-a-digital-savvy-advertisers-dream/' },
     role: 'App developer, then lead',
     start: '2019-09',
     end: '2020-12',
@@ -96,6 +108,7 @@ export const jobs: Job[] = [
   },
   {
     company: 'CGS',
+    link: { label: 'See TeamworkAR', href: 'https://cgsimmersive.com/products/teamworkar' },
     role: 'Full stack developer',
     start: '2018-04',
     end: '2019-07',
@@ -209,17 +222,17 @@ export const features: Feature[] = [
 export interface Work {
   title: string;
   text: string;
+  /** A job in the experience list (`#${jobId(company)}`) if the work was part of one, otherwise an outside page. */
   href: string;
-  image?: string;
-  art?: 'lockbox' | 'shopping' | 'tv' | 'headset';
+  image: string;
 }
 
 export const moreWork: Work[] = [
   {
     title: 'Vowloc',
     text: 'My own product: a lock box that opens when you hit your health goals. I made the board, the enclosure, the firmware and the app.',
-    href: 'https://vowloc.com',
-    art: 'lockbox',
+    href: `#${jobId('Vowloc')}`,
+    image: vowloc,
   },
   {
     title: 'Stream Deck Audio Mixer',
@@ -229,23 +242,25 @@ export const moreWork: Work[] = [
   },
   {
     title: 'Live shopping',
-    text: 'Video sales for major brands. Over a million sold in three months.',
-    href: '#experience',
-    art: 'shopping',
+    text: 'Live video sales at GhostRetail. Over a million sold in three months.',
+    href: `#${jobId('GhostRetail')}`,
+    image: ghostRetail,
   },
   {
     title: 'Streaming apps',
     text: 'Crunchyroll, Redbox and 10 Play, delivered at You.i TV.',
-    href: '#experience',
-    art: 'tv',
+    href: `#${jobId('You.i TV')}`,
+    image: tenPlay,
   },
   {
     title: 'AR for field technicians',
-    text: 'A web, mobile and wearable pilot, led and launched at CGS.',
-    href: '#experience',
-    art: 'headset',
+    text: 'TeamworkAR: a web, mobile and wearable pilot, led and launched at CGS.',
+    href: `#${jobId('CGS')}`,
+    image: teamworkAr,
   },
 ];
+
+export const moreWorkCredit = 'Images: GhostRetail, via CNW Group. Network 10, via B&T. CGS Immersive.';
 
 /** Merged pull requests to other people's repositories, counted December 2026. */
 export const mergedPulls = {

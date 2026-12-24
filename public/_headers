@@ -3,6 +3,5 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
 
-# File names change with their content, so these can be kept forever.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+# No long Cache-Control for the built files: Cloudflare applies it to 404s too, so a request that lands
+# mid-deploy would be stored as "not found" for as long. The default is to recheck, which is a quick 304.

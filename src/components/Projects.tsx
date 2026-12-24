@@ -1,5 +1,5 @@
 import { For, onSettled, Show } from 'solid-js';
-import { type Feature as FeatureContent, features, moreWork, type Shot as ShotContent } from '../content';
+import { type Feature as FeatureContent, features, moreWork, moreWorkCredit, type Shot as ShotContent } from '../content';
 import { drift, onFrame, prefersStill, rise } from '../lib/motion';
 import Count from './Count';
 import Tile from './Tile';
@@ -90,6 +90,7 @@ export default function Projects() {
       <div class="tiles">
         <For each={moreWork}>{(work, i) => <Tile work={work} order={i() % 3} />}</For>
       </div>
+      <small class="credit">{moreWorkCredit}</small>
     </section>
   );
 }

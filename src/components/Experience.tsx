@@ -1,5 +1,5 @@
-import { createSignal, For, onSettled } from 'solid-js';
-import { deliverables, type Job, jobs } from '../content';
+import { createSignal, flush, For, onSettled, Show } from 'solid-js';
+import { deliverables, type Job, jobId, jobs } from '../content';
 import { prefersStill, rise, whenSeen } from '../lib/motion';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -35,10 +35,44 @@ const arcs = jobs.map((job, i) => {
 
 export default function Experience() {
   let ring!: SVGSVGElement;
+  let list!: HTMLDivElement;
   const [open, setOpen] = createSignal(0);
+  // Set on pointer move, not enter: scrolling a job under a still pointer should not count as hovering.
   const [hovered, setHovered] = createSignal<number | null>(null);
   const [drawn, setDrawn] = createSignal(true);
   const current = () => hovered() ?? open();
+
+  // Links to a job, such as the More work cards, open it as well as scrolling to it.
+  onSettled(() => {
+    const reveal = (hash: string) => {
+      const index = jobs.findIndex((job) => `#${jobId(job.company)}` === hash);
+      if (index < 0) return false;
+      // Resize at once, so the browser scrolls to where the job ends up and not to where it was.
+      list.classList.add('snap');
+      setOpen(index);
+      flush();
+      void list.offsetHeight;
+      list.classList.remove('snap');
+      return true;
+    };
+    const onClick = (event: MouseEvent) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#job-"]');
+      if (link) reveal(link.hash);
+    };
+    const onHash = () => reveal(location.hash);
+    document.addEventListener('click', onClick);
+    addEventListener('hashchange', onHash);
+    if (onHash()) {
+      const job = document.getElementById(location.hash.slice(1));
+      // The browser scrolled before the job opened and the fonts loaded, so land again after both.
+      document.fonts.ready.then(() => requestAnimationFrame(() => job?.scrollIntoView({ behavior: 'instant' })));
+    }
+    return () => {
+      document.removeEventListener('click', onClick);
+      removeEventListener('hashchange', onHash);
+    };
+  });
 
   onSettled(() => {
     if (prefersStill()) return;
@@ -60,7 +94,7 @@ export default function Experience() {
                   stroke-width="30"
                   class={{ on: current() === i() }}
                   onClick={() => setOpen(i())}
-                  onPointerEnter={() => setHovered(i())}
+                  onPointerMove={() => setHovered(i())}
                   onPointerLeave={() => setHovered(null)}
                 />
               )}
@@ -71,16 +105,17 @@ export default function Experience() {
             <span>{dates(jobs[current()])}</span>
           </div>
         </div>
-        <div class="jobs">
+        <div class="jobs" ref={list}>
           <For each={jobs}>
             {(job, i) => (
               <>
                 <button
                   type="button"
+                  id={jobId(job.company)}
                   aria-expanded={open() === i() ? 'true' : 'false'}
-                  aria-controls={`job-${i()}`}
+                  aria-controls={`panel-${i()}`}
                   onClick={() => setOpen(i())}
-                  onPointerEnter={() => setHovered(i())}
+                  onPointerMove={() => setHovered(i())}
                   onPointerLeave={() => setHovered(null)}
                 >
                   <span>
@@ -89,9 +124,16 @@ export default function Experience() {
                   </span>
                   {job.role}
                 </button>
-                <div id={`job-${i()}`} class={['panel', { open: open() === i() }]} inert={open() !== i()}>
+                <div id={`panel-${i()}`} class={['panel', { open: open() === i() }]} inert={open() !== i()}>
                   <ul>
                     <For each={job.points}>{(point) => <li>{point}</li>}</For>
+                    <Show when={job.link}>
+                      {(link) => (
+                        <li>
+                          <a href={link().href}>{link().label}</a>
+                        </li>
+                      )}
+                    </Show>
                   </ul>
                 </div>
               </>
